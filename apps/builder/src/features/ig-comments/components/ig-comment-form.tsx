@@ -161,6 +161,10 @@ export function IgCommentForm({
       value: "randomWithin3Minutes",
     },
     {
+      label: t("instagramCommentAutomation.replyAfterType.random2To7Minutes"),
+      value: "random2To7Minutes",
+    },
+    {
       label: t(
         "instagramCommentAutomation.replyAfterType.randomWithin5Minutes",
       ),

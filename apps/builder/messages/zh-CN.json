@@ -2103,6 +2103,7 @@
       "randomWithin20Minutes": "20 分钟内随机",
       "randomWithin30Minutes": "30 分钟内随机",
       "randomWithin3Minutes": "3 分钟内随机",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "5 分钟内随机",
       "randomWithin60Minutes": "60 分钟内随机",
       "seconds": "X 秒后"
@@ -4508,6 +4509,7 @@
       "randomWithin20Minutes": "20 分钟内随机",
       "randomWithin30Minutes": "30 分钟内随机",
       "randomWithin3Minutes": "3 分钟内随机",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "5 分钟内随机",
       "randomWithin60Minutes": "60 分钟内随机",
       "seconds": "X 秒后"
@@ -4595,6 +4597,7 @@
       "minutes": "X 分钟后",
       "hours": "X 小时后",
       "randomWithin3Minutes": "3 分钟内随机",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "5 分钟内随机",
       "randomWithin10Minutes": "10 分钟内随机",
       "randomWithin20Minutes": "20 分钟内随机",
@@ -4687,6 +4690,7 @@
       "minutes": "After X minutes",
       "hours": "After X hours",
       "randomWithin3Minutes": "Random within 3 minutes",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Random within 5 minutes",
       "randomWithin10Minutes": "Random within 10 minutes",
       "randomWithin20Minutes": "Random within 20 minutes",

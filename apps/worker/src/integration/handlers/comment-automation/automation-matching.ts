@@ -187,6 +187,9 @@ export function computeDelayMs(replyAfter: CommentReplyAfter): number {
   if (replyAfter.type === "hours") {
     return replyAfter.value * 3_600_000
   }
+  if (replyAfter.type === "random2To7Minutes") {
+    return 120_000 + Math.floor(Math.random() * 5 * 60_000)
+  }
   const minutes =
     RANDOM_DELAY_MINUTES[replyAfter.type as keyof typeof RANDOM_DELAY_MINUTES]
   return Math.floor(Math.random() * (minutes ?? 3) * 60_000)

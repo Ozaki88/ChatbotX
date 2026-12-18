@@ -150,6 +150,10 @@ export function FbCommentForm({
       value: "randomWithin3Minutes",
     },
     {
+      label: t("facebookCommentAutomation.replyAfterType.random2To7Minutes"),
+      value: "random2To7Minutes",
+    },
+    {
       label: t("facebookCommentAutomation.replyAfterType.randomWithin5Minutes"),
       value: "randomWithin5Minutes",
     },

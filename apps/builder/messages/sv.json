@@ -2100,6 +2100,7 @@
       "randomWithin20Minutes": "Slumpmässigt inom 20 minuter",
       "randomWithin30Minutes": "Slumpmässigt inom 30 minuter",
       "randomWithin3Minutes": "Slumpmässigt inom 3 minuter",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Slumpmässigt inom 5 minuter",
       "randomWithin60Minutes": "Slumpmässigt inom 60 minuter",
       "seconds": "Efter X sekunder"
@@ -4508,6 +4509,7 @@
       "randomWithin20Minutes": "Slumpmässigt inom 20 minuter",
       "randomWithin30Minutes": "Slumpmässigt inom 30 minuter",
       "randomWithin3Minutes": "Slumpmässigt inom 3 minuter",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Slumpmässigt inom 5 minuter",
       "randomWithin60Minutes": "Slumpmässigt inom 60 minuter",
       "seconds": "Efter X sekunder"
@@ -4595,6 +4597,7 @@
       "minutes": "After X minutes",
       "hours": "After X hours",
       "randomWithin3Minutes": "Random within 3 minutes",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Random within 5 minutes",
       "randomWithin10Minutes": "Random within 10 minutes",
       "randomWithin20Minutes": "Random within 20 minutes",
@@ -4687,6 +4690,7 @@
       "minutes": "After X minutes",
       "hours": "After X hours",
       "randomWithin3Minutes": "Random within 3 minutes",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Random within 5 minutes",
       "randomWithin10Minutes": "Random within 10 minutes",
       "randomWithin20Minutes": "Random within 20 minutes",

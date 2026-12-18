@@ -6338,6 +6338,7 @@
       "randomWithin20Minutes": "Aleatoriu în 20 de minute",
       "randomWithin30Minutes": "Aleatoriu în 30 de minute",
       "randomWithin3Minutes": "Aleatoriu în 3 minute",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Aleatoriu în 5 minute",
       "randomWithin60Minutes": "Aleatoriu în 60 de minute",
       "seconds": "După X secunde"
@@ -6497,6 +6498,7 @@
       "randomWithin20Minutes": "Aleatoriu în 20 de minute",
       "randomWithin30Minutes": "Aleatoriu în 30 de minute",
       "randomWithin3Minutes": "Aleatoriu în 3 minute",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Aleatoriu în 5 minute",
       "randomWithin60Minutes": "Aleatoriu în 60 de minute",
       "seconds": "După X secunde"
@@ -6584,6 +6586,7 @@
       "minutes": "After X minutes",
       "hours": "After X hours",
       "randomWithin3Minutes": "Random within 3 minutes",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Random within 5 minutes",
       "randomWithin10Minutes": "Random within 10 minutes",
       "randomWithin20Minutes": "Random within 20 minutes",
@@ -6676,6 +6679,7 @@
       "minutes": "After X minutes",
       "hours": "After X hours",
       "randomWithin3Minutes": "Random within 3 minutes",
+      "random2To7Minutes": "Random 2 to 7 minutes",
       "randomWithin5Minutes": "Random within 5 minutes",
       "randomWithin10Minutes": "Random within 10 minutes",
       "randomWithin20Minutes": "Random within 20 minutes",

@@ -376,6 +376,7 @@ export const commentReplyAfterSchema = z.object({
       "minutes",
       "hours",
       "randomWithin3Minutes",
+      "random2To7Minutes",
       "randomWithin5Minutes",
       "randomWithin10Minutes",
       "randomWithin20Minutes",
