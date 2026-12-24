@@ -686,6 +686,21 @@ export const registerSchedules = async () => {
     },
   )
 
+  // Freya fork: does nothing unless FREYA_IG_COMMENT_POLL is set.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.freyaPollInstagramComments,
+    {
+      pattern: "*/5 * * * *",
+    },
+    {
+      name: ScheduleJobData.freyaPollInstagramComments,
+      data: {
+        type: ScheduleJobData.freyaPollInstagramComments,
+        data: {},
+      },
+    },
+  )
+
   await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.sweepStaleWhatsappCalls,
     {

@@ -38,6 +38,7 @@ import {
 import { maintainLeaderboardPartitions } from "./handlers/maintain-leaderboard-partitions"
 import { maintainMacPartitions } from "./handlers/maintain-mac-partitions"
 import { materializeRecurringBroadcasts } from "./handlers/materialize-recurring-broadcasts"
+import { pollInstagramComments } from "./handlers/poll-instagram-comments"
 import { prepareBroadcast } from "./handlers/prepare-broadcast"
 import { processBroadcastContacts } from "./handlers/process-broadcast-contacts"
 import { purgeAutomationThrottle } from "./handlers/purge-automation-throttle"
@@ -261,6 +262,10 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.freyaMorningSummary:
               await freyaMorningSummary()
+              return
+
+            case ScheduleJobData.freyaPollInstagramComments:
+              await pollInstagramComments()
               return
 
             case ScheduleJobData.freyaGiftFollowUp:

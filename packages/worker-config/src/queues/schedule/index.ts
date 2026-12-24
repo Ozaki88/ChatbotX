@@ -60,6 +60,7 @@ export const ScheduleJobData = {
   purgeExpiredCallRecordings: "purgeExpiredCallRecordings",
   freyaMorningSummary: "freyaMorningSummary",
   freyaGiftFollowUp: "freyaGiftFollowUp",
+  freyaPollInstagramComments: "freyaPollInstagramComments",
   sweepStaleWhatsappCalls: "sweepStaleWhatsappCalls",
   dispatchProfileSnapshots: "dispatchProfileSnapshots",
 } as const
@@ -374,6 +375,12 @@ export type ScheduleJobFreyaMorningSummary = {
   data: Record<string, never>
 }
 
+/** Freya fork: reads new Instagram comments while Meta sends no webhooks. */
+export type ScheduleJobFreyaPollInstagramComments = {
+  type: typeof ScheduleJobData.freyaPollInstagramComments
+  data: Record<string, never>
+}
+
 /**
  * Freya fork: one delayed follow-up after a YES gift is picked. `stage` says
  * which one; the handler decides at send time whether it still applies.
@@ -464,6 +471,7 @@ export type ScheduleJobData =
   | ScheduleJobTeardownExpiredTrial
   | ScheduleJobPurgeExpiredCallRecordings
   | ScheduleJobFreyaMorningSummary
+  | ScheduleJobFreyaPollInstagramComments
   | ScheduleJobFreyaGiftFollowUp
   | ScheduleJobSweepStaleWhatsappCalls
 
