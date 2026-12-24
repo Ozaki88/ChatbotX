@@ -1,7 +1,10 @@
 import { instagramIntegrationService } from "@chatbotx.io/business"
-import type { InstagramAuthValue } from "@chatbotx.io/integration-instagram-facebook"
-import { listMediaComments } from "@chatbotx.io/integration-instagram-facebook/apis/comment"
-import { listInstagramMedia } from "@chatbotx.io/integration-instagram-facebook/apis/post"
+import { listMediaComments as listDirectComments } from "@chatbotx.io/integration-instagram/apis/comment"
+import { listInstagramMedia as listDirectMedia } from "@chatbotx.io/integration-instagram/apis/post"
+import type { InstagramAuthValue as DirectAuthValue } from "@chatbotx.io/integration-instagram/schema"
+import type { InstagramAuthValue as PageAuthValue } from "@chatbotx.io/integration-instagram-facebook"
+import { listMediaComments as listPageComments } from "@chatbotx.io/integration-instagram-facebook/apis/comment"
+import { listInstagramMedia as listPageMedia } from "@chatbotx.io/integration-instagram-facebook/apis/post"
 import { distributedStore } from "@chatbotx.io/redis"
 import {
   IntegrationJobAction,
@@ -37,6 +40,47 @@ const seenKey = (commentId: string) => `freya:ig-comment-poll:seen:${commentId}`
 const parseGraphTime = (value: string): number =>
   new Date(value.replace(GRAPH_TIME_OFFSET, "$1:$2")).getTime()
 
+type CommentPage = {
+  comments: {
+    id: string
+    text?: string
+    timestamp: string
+    username?: string
+    from?: { id: string; username?: string }
+    parent_id?: string
+  }[]
+  nextCursor?: string
+}
+
+/** The same two reads for either login: Instagram's own, or a linked Page. */
+type AccountReader = {
+  integrationType: "instagram" | "instagramFacebook"
+  listMedia: () => Promise<{ id: string }[]>
+  listComments: (mediaId: string, after?: string) => Promise<CommentPage>
+}
+
+const createReader = (integration: {
+  type: "instagram" | "facebook"
+  auth: unknown
+}): AccountReader => {
+  if (integration.type === "facebook") {
+    const auth = integration.auth as PageAuthValue
+    return {
+      integrationType: "instagramFacebook",
+      listMedia: () => listPageMedia({ auth }),
+      listComments: (mediaId, after) =>
+        listPageComments({ auth, mediaId, after }),
+    }
+  }
+  const auth = integration.auth as DirectAuthValue
+  return {
+    integrationType: "instagram",
+    listMedia: () => listDirectMedia({ auth }),
+    listComments: (mediaId, after) =>
+      listDirectComments({ auth, mediaId, after }),
+  }
+}
+
 type FoundComment = {
   id: string
   postId: string
@@ -54,14 +98,12 @@ export async function pollInstagramComments(): Promise<void> {
     return
   }
 
-  const integrations = await instagramIntegrationService.findByWorkspaceId(
-    workspaceId,
-    "facebook",
-  )
+  const integrations =
+    await instagramIntegrationService.findByWorkspaceId(workspaceId)
   for (const integration of integrations) {
     try {
       await pollAccount({
-        auth: integration.auth as InstagramAuthValue,
+        reader: createReader(integration),
         igId: integration.igId,
         live: mode === "live",
       })
@@ -72,11 +114,11 @@ export async function pollInstagramComments(): Promise<void> {
 }
 
 async function pollAccount(props: {
-  auth: InstagramAuthValue
+  reader: AccountReader
   igId: string
   live: boolean
 }): Promise<void> {
-  const { auth, igId, live } = props
+  const { reader, igId, live } = props
   const now = Date.now()
   let since = now - LOOKBACK_MS
 
@@ -90,13 +132,13 @@ async function pollAccount(props: {
     since = Math.max(since, startedAt)
   }
 
-  const media = (await listInstagramMedia({ auth })).slice(0, MAX_POSTS)
+  const media = (await reader.listMedia()).slice(0, MAX_POSTS)
   const found: FoundComment[] = []
   let withoutAuthor = 0
   let failedPosts = 0
   for (const { id: postId } of media) {
     try {
-      const result = await readNewComments({ auth, postId, since })
+      const result = await readNewComments({ reader, postId, since })
       found.push(...result.comments)
       withoutAuthor += result.withoutAuthor
     } catch (err) {
@@ -123,7 +165,7 @@ async function pollAccount(props: {
       await integrationQueue.add(IntegrationJobAction.incomingComment, {
         type: IntegrationJobAction.incomingComment,
         data: {
-          integrationType: "instagramFacebook",
+          integrationType: reader.integrationType,
           integrationIdentifier: igId,
           commentData: {
             commentId: comment.id,
@@ -144,6 +186,7 @@ async function pollAccount(props: {
   logger.info(
     {
       igId,
+      login: reader.integrationType,
       mode: live ? "live" : "read",
       posts: media.length,
       failedPosts,
@@ -160,16 +203,16 @@ async function pollAccount(props: {
  * first, so the walk stops at the first page that reaches older comments.
  */
 async function readNewComments(props: {
-  auth: InstagramAuthValue
+  reader: AccountReader
   postId: string
   since: number
 }): Promise<{ comments: FoundComment[]; withoutAuthor: number }> {
-  const { auth, postId, since } = props
+  const { reader, postId, since } = props
   const comments: FoundComment[] = []
   let withoutAuthor = 0
   let after: string | undefined
   for (let page = 0; page < MAX_PAGES_PER_POST; page++) {
-    const result = await listMediaComments({ auth, mediaId: postId, after })
+    const result = await reader.listComments(postId, after)
     const recent = result.comments.filter(
       (comment) => parseGraphTime(comment.timestamp) >= since,
     )

@@ -99,6 +99,25 @@ describe("findActiveAutomations — account scope", () => {
     })
   })
 
+  test("a direct Instagram login keeps the rules made for the Page login", async () => {
+    mocks.commentFindMany.mockResolvedValue([])
+
+    await commentAutomationService.findActiveAutomations({
+      workspaceId: "ws-1",
+      channelType: "instagram",
+      inboxId: "inbox-a",
+    })
+
+    expect(mocks.commentFindMany).toHaveBeenCalledWith({
+      where: {
+        workspaceId: "ws-1",
+        isActive: true,
+        type: { in: ["instagram", "instagramFacebook"] },
+        OR: [{ inboxId: { isNull: true } }, { inboxId: "inbox-a" }],
+      },
+    })
+  })
+
   test("story automations match the story reply's account or no account", async () => {
     mocks.storyFindMany.mockResolvedValue([])
 

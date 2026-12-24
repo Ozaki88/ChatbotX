@@ -46,6 +46,19 @@ import { resolveFolderIdFilter } from "../lib/folder-filter"
 import { assertDeletable } from "../template/installed-resource.service"
 import { assertAutomationAccount } from "./account-scope"
 
+/**
+ * Freya fork: rules made while Instagram was connected through a Facebook Page
+ * (`instagramFacebook`) keep answering after the account moves to Instagram's
+ * own login (`instagram`). The inbox is the same one, and an account is only
+ * ever connected through one login at a time.
+ */
+const ruleTypesFor = (
+  channelType: CommentAutomationType,
+): CommentAutomationType[] =>
+  channelType === "instagram"
+    ? ["instagram", "instagramFacebook"]
+    : [channelType]
+
 export type CommentAutomationReplyFlowTrigger = Pick<
   CommentAutomationModel,
   | "id"
@@ -467,7 +480,10 @@ class CommentAutomationService extends BaseService {
       where: {
         workspaceId: props.workspaceId,
         isActive: true,
-        type: props.channelType,
+        type:
+          props.channelType === "instagram"
+            ? { in: ruleTypesFor(props.channelType) }
+            : props.channelType,
         OR: [{ inboxId: { isNull: true } }, { inboxId: props.inboxId }],
       },
     })
@@ -498,7 +514,10 @@ class CommentAutomationService extends BaseService {
               .where(
                 and(
                   eq(commentAutomationModel.workspaceId, props.workspaceId),
-                  eq(commentAutomationModel.type, props.channelType),
+                  inArray(
+                    commentAutomationModel.type,
+                    ruleTypesFor(props.channelType),
+                  ),
                 ),
               ),
           ),

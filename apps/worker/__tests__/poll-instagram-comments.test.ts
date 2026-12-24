@@ -5,6 +5,8 @@ const mocks = vi.hoisted(() => ({
   findByWorkspaceId: vi.fn(),
   listInstagramMedia: vi.fn(),
   listMediaComments: vi.fn(),
+  listDirectMedia: vi.fn(),
+  listDirectComments: vi.fn(),
   add: vi.fn(async () => undefined),
   info: vi.fn(),
   warn: vi.fn(),
@@ -18,6 +20,12 @@ vi.mock("@chatbotx.io/integration-instagram-facebook/apis/comment", () => ({
 }))
 vi.mock("@chatbotx.io/integration-instagram-facebook/apis/post", () => ({
   listInstagramMedia: mocks.listInstagramMedia,
+}))
+vi.mock("@chatbotx.io/integration-instagram/apis/comment", () => ({
+  listMediaComments: mocks.listDirectComments,
+}))
+vi.mock("@chatbotx.io/integration-instagram/apis/post", () => ({
+  listInstagramMedia: mocks.listDirectMedia,
 }))
 vi.mock("@chatbotx.io/redis", () => ({
   distributedStore: {
@@ -84,7 +92,9 @@ beforeEach(() => {
   mocks.store.clear()
   vi.stubEnv("FREYA_IG_COMMENT_POLL", "live")
   vi.stubEnv("FREYA_IG_COMMENT_POLL_WORKSPACE_ID", "ws-1")
-  mocks.findByWorkspaceId.mockResolvedValue([{ igId: "ig-1", auth: {} }])
+  mocks.findByWorkspaceId.mockResolvedValue([
+    { igId: "ig-1", type: "facebook", auth: {} },
+  ])
   mocks.listInstagramMedia.mockResolvedValue([{ id: "post-1" }])
   mocks.listMediaComments.mockResolvedValue(page([comment("c1", 2)]))
 })
@@ -142,6 +152,24 @@ describe("pollInstagramComments", () => {
         },
       },
     })
+  })
+
+  test("a direct Instagram login is read and queued as its own type", async () => {
+    startedMinutesAgo(10)
+    mocks.findByWorkspaceId.mockResolvedValue([
+      { igId: "ig-1", type: "instagram", auth: {} },
+    ])
+    mocks.listDirectMedia.mockResolvedValue([{ id: "post-1" }])
+    mocks.listDirectComments.mockResolvedValue(page([comment("c1", 2)]))
+    await pollInstagramComments()
+    expect(mocks.listInstagramMedia).not.toHaveBeenCalled()
+    expect(mocks.listMediaComments).not.toHaveBeenCalled()
+    expect(mocks.add).toHaveBeenCalledWith(
+      "incomingComment",
+      expect.objectContaining({
+        data: expect.objectContaining({ integrationType: "instagram" }),
+      }),
+    )
   })
 
   test("skips older, own and author-less comments", async () => {
