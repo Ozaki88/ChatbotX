@@ -43,6 +43,7 @@ describe("Unified Login", () => {
       generateAuthUrl({ clientId: "app", redirectUrl: "https://a.test/cb" }),
     )
     expect(searchParams.get("config_id")).toBe("config-1")
+    expect(searchParams.get("override_default_response_type")).toBe("true")
     expect(searchParams.has("scope")).toBe(false)
   })
 

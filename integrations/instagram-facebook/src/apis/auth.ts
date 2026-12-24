@@ -76,7 +76,7 @@ export function generateAuthUrl({
     client_id: clientId,
     redirect_uri: redirectUrl,
     ...(configId
-      ? { config_id: configId }
+      ? { config_id: configId, override_default_response_type: "true" }
       : { scope: INSTAGRAM_SCOPES.join(",") }),
     response_type: "code",
     state: btoa(JSON.stringify(stateParams ?? {})),
