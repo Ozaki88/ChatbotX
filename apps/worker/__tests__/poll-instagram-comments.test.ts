@@ -22,8 +22,9 @@ vi.mock("@chatbotx.io/integration-instagram-facebook/apis/post", () => ({
 vi.mock("@chatbotx.io/redis", () => ({
   distributedStore: {
     get: vi.fn(async (key: string) => mocks.store.get(key) ?? null),
-    put: vi.fn(async (key: string, value: unknown) => {
+    put: vi.fn((key: string, value: unknown) => {
       mocks.store.set(key, value)
+      return Promise.resolve()
     }),
     exists: vi.fn(async (key: string) => mocks.store.has(key)),
   },
@@ -69,8 +70,12 @@ const startedMinutesAgo = (minutes: number) =>
 const queuedIds = () =>
   mocks.add.mock.calls.map(
     (call) =>
-      (call as unknown as [string, { data: { commentData: { commentId: string } } }])[1]
-        .data.commentData.commentId,
+      (
+        call as unknown as [
+          string,
+          { data: { commentData: { commentId: string } } },
+        ]
+      )[1].data.commentData.commentId,
   )
 
 beforeEach(() => {
@@ -177,7 +182,10 @@ describe("pollInstagramComments", () => {
 
   test("one unreadable post does not stop the others", async () => {
     startedMinutesAgo(10)
-    mocks.listInstagramMedia.mockResolvedValue([{ id: "bad" }, { id: "post-1" }])
+    mocks.listInstagramMedia.mockResolvedValue([
+      { id: "bad" },
+      { id: "post-1" },
+    ])
     mocks.listMediaComments
       .mockRejectedValueOnce(new Error("no access"))
       .mockResolvedValueOnce(page([comment("c1", 1)]))
