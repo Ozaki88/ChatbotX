@@ -3,7 +3,10 @@ import type { InstagramAuthValue } from "@chatbotx.io/integration-instagram-face
 import { listMediaComments } from "@chatbotx.io/integration-instagram-facebook/apis/comment"
 import { listInstagramMedia } from "@chatbotx.io/integration-instagram-facebook/apis/post"
 import { distributedStore } from "@chatbotx.io/redis"
-import { IntegrationJobAction, integrationQueue } from "@chatbotx.io/worker-config"
+import {
+  IntegrationJobAction,
+  integrationQueue,
+} from "@chatbotx.io/worker-config"
 import { logger } from "../../lib/logger"
 
 /**
