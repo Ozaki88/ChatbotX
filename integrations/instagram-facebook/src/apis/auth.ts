@@ -1,6 +1,7 @@
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
 import { instagramGraphClient } from "../lib/http-client"
+import { getUnifiedLoginConfigId } from "../lib/unified-login"
 import { exchangeLongLivedToken } from "./page"
 
 const FACEBOOK_OAUTH_BASE = "https://www.facebook.com"
@@ -70,10 +71,13 @@ export function generateAuthUrl({
   redirectUrl: string
   stateParams?: Record<string, unknown>
 }): string {
+  const configId = getUnifiedLoginConfigId()
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUrl,
-    scope: INSTAGRAM_SCOPES.join(","),
+    ...(configId
+      ? { config_id: configId }
+      : { scope: INSTAGRAM_SCOPES.join(",") }),
     response_type: "code",
     state: btoa(JSON.stringify(stateParams ?? {})),
   })
@@ -173,7 +177,10 @@ export function exchangeCodeForToken(
         },
       },
     )
-    return exchangeLongLivedToken(settings, res.access_token)
+    // A Unified Login code already yields the long-lived system-user token.
+    return getUnifiedLoginConfigId()
+      ? res.access_token
+      : exchangeLongLivedToken(settings, res.access_token)
   })
 }
 
@@ -237,10 +244,35 @@ export async function getPageInstagramAccess(input: {
     : null
 }
 
+/** The accounts granted in a Unified Login; no Facebook Page is involved. */
+async function getAssignedInstagramAccounts(
+  accessToken: string,
+  version: string,
+): Promise<InstagramAccount[]> {
+  const endpoint = `${version}/me/assigned_instagram_accounts`
+  const res = await rescue(endpoint, () =>
+    instagramGraphClient.get<{ data: { id: string; username: string }[] }>(
+      endpoint,
+      { searchParams: { fields: "id,username", access_token: accessToken } },
+    ),
+  )
+  return res.data.map(({ id, username }) => ({
+    id,
+    name: username,
+    username,
+    pageId: id,
+    pageAccessToken: accessToken,
+  }))
+}
+
 export async function getUserInstagramAccounts(
   userAccessToken: string,
   version: string = DEFAULT_API_VERSION,
 ): Promise<InstagramAccount[]> {
+  if (getUnifiedLoginConfigId()) {
+    return await getAssignedInstagramAccounts(userAccessToken, version)
+  }
+
   const pagesEndpoint = `${version}/me/accounts`
 
   const pagesRes = await rescue(pagesEndpoint, async () => {

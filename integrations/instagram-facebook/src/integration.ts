@@ -28,6 +28,7 @@ import { conversationHandlers } from "./handlers/conversation"
 import { messageHandlers } from "./handlers/message"
 import { webhookHandler } from "./handlers/webhook"
 import { isRevokedTokenError } from "./lib/error-mapper"
+import { isUnifiedLogin } from "./lib/unified-login"
 import type {
   InstagramActions,
   InstagramAuthValue,
@@ -149,6 +150,10 @@ const config: IntegrationDefinition<
     })
   },
   refreshAuth: async ({ auth }) => {
+    // A Unified Login system-user token does not expire or get exchanged.
+    if (isUnifiedLogin(auth.metadata)) {
+      return auth
+    }
     const accessToken = await exchangeLongLivedToken(
       {
         clientId: auth.clientId,

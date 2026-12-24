@@ -2,6 +2,7 @@ import type { Context } from "@chatbotx.io/sdk"
 import { DEFAULT_API_VERSION } from "../constants"
 import { InstagramAPIException, rescue } from "../exception"
 import { instagramGraphClient } from "../lib/http-client"
+import { getUnifiedLoginConfigId } from "../lib/unified-login"
 import type { InstagramAuthValue, InstagramProfileRequest } from "../schema"
 
 export const INSTAGRAM_SUBSCRIBE_FIELDS = [
@@ -12,6 +13,13 @@ export const INSTAGRAM_SUBSCRIBE_FIELDS = [
   "messaging_referrals",
   "message_echoes",
   "feed",
+]
+
+/** The webhook fields an Instagram account itself offers (Unified Login). */
+const UNIFIED_SUBSCRIBE_FIELDS = [
+  "messages",
+  "messaging_postbacks",
+  "messaging_seen",
 ]
 
 export const exchangeLongLivedToken = (
@@ -74,7 +82,11 @@ export const subscribePageToInstagramWebhook = (props: {
 }): Promise<void> => {
   const { version = DEFAULT_API_VERSION } = props
   const endpoint = `${version}/${props.pageId}/subscribed_apps`
-  const subscribedFields = INSTAGRAM_SUBSCRIBE_FIELDS.join(",")
+  const subscribedFields = (
+    getUnifiedLoginConfigId()
+      ? UNIFIED_SUBSCRIBE_FIELDS
+      : INSTAGRAM_SUBSCRIBE_FIELDS
+  ).join(",")
 
   return rescue(endpoint, async () => {
     const res = await instagramGraphClient.post<{ success?: boolean }>(

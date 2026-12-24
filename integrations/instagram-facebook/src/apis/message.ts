@@ -1,6 +1,7 @@
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
 import { instagramGraphClient } from "../lib/http-client"
+import { isUnifiedLogin } from "../lib/unified-login"
 import type {
   InstagramAuthValue,
   InstagramSendMessageRequest,
@@ -12,7 +13,9 @@ export const sendMessage = (
   payload: InstagramSendMessageRequest,
 ): Promise<InstagramSendMessageResponse> => {
   const { version = DEFAULT_API_VERSION } = auth
-  const endpoint = `${version}/me/messages`
+  // Under Unified Login `me` is a system user, not the Instagram account.
+  const sender = isUnifiedLogin(auth.metadata) ? auth.metadata.igId : "me"
+  const endpoint = `${version}/${sender}/messages`
 
   const send = () =>
     instagramGraphClient.post<InstagramSendMessageResponse>(endpoint, {
